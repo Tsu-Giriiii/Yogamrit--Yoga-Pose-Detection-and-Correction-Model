@@ -1,0 +1,250 @@
+PS C:\Users\218708\Desktop\Yogamrit Platform> python -u "c:\Users\218708\Desktop\Yogamrit Platform\model_train.py"
+2025-03-21 12:18:25.926073: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2025-03-21 12:18:29.870941: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2025-03-21 12:18:42.645428: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
+┃ Layer (type)                         ┃ Output Shape                ┃         Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
+│ dense (Dense)                        │ (None, 30)                  │           1,110 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ dropout (Dropout)                    │ (None, 30)                  │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ batch_normalization                  │ (None, 30)                  │             120 │
+│ (BatchNormalization)                 │                             │                 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ dense_1 (Dense)                      │ (None, 15)                  │             465 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ batch_normalization_1                │ (None, 15)                  │              60 │
+│ (BatchNormalization)                 │                             │                 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ dense_2 (Dense)                      │ (None, 7)                   │             112 │
+└──────────────────────────────────────┴─────────────────────────────┴─────────────────┘
+ Total params: 1,867 (7.29 KB)
+ Trainable params: 1,777 (6.94 KB)
+ Non-trainable params: 90 (360.00 B)
+Epoch 1/50
+116/118 ━━━━━━━━━━━━━━━━━━━━ 0s 5ms/step - accuracy: 0.3429 - loss: 1.8643 
+Epoch 1: val_loss improved from inf to 1.07539, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 5s 10ms/step - accuracy: 0.3476 - loss: 1.8521 - val_accuracy: 0.7565 - val_loss: 1.0754
+Epoch 2/50
+115/118 ━━━━━━━━━━━━━━━━━━━━ 0s 5ms/step - accuracy: 0.8041 - loss: 0.7230 
+Epoch 2: val_loss improved from 1.07539 to 0.59311, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 8ms/step - accuracy: 0.8052 - loss: 0.7199 - val_accuracy: 0.8352 - val_loss: 0.5931
+Epoch 3/50
+116/118 ━━━━━━━━━━━━━━━━━━━━ 0s 8ms/step - accuracy: 0.8904 - loss: 0.4185  
+Epoch 3: val_loss improved from 0.59311 to 0.30501, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 11ms/step - accuracy: 0.8906 - loss: 0.4174 - val_accuracy: 0.9229 - val_loss: 0.3050
+Epoch 4/50
+111/118 ━━━━━━━━━━━━━━━━━━━━ 0s 7ms/step - accuracy: 0.9287 - loss: 0.2748   
+Epoch 4: val_loss improved from 0.30501 to 0.12309, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 9ms/step - accuracy: 0.9290 - loss: 0.2736 - val_accuracy: 0.9966 - val_loss: 0.1231
+Epoch 5/50
+118/118 ━━━━━━━━━━━━━━━━━━━━ 0s 5ms/step - accuracy: 0.9500 - loss: 0.1976 
+Epoch 5: val_loss improved from 0.12309 to 0.04836, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 8ms/step - accuracy: 0.9500 - loss: 0.1975 - val_accuracy: 0.9972 - val_loss: 0.0484
+Epoch 6/50
+111/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9587 - loss: 0.1638   
+Epoch 6: val_loss improved from 0.04836 to 0.03007, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9588 - loss: 0.1629 - val_accuracy: 0.9975 - val_loss: 0.0301
+Epoch 7/50
+111/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9685 - loss: 0.1214 
+Epoch 7: val_loss improved from 0.03007 to 0.01468, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9685 - loss: 0.1212 - val_accuracy: 0.9978 - val_loss: 0.0147
+Epoch 8/50
+115/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9730 - loss: 0.1041  
+Epoch 8: val_loss improved from 0.01468 to 0.01267, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9731 - loss: 0.1039 - val_accuracy: 0.9978 - val_loss: 0.0127
+Epoch 9/50
+117/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9693 - loss: 0.0964 
+Epoch 9: val_loss improved from 0.01267 to 0.00917, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9693 - loss: 0.0964 - val_accuracy: 0.9981 - val_loss: 0.0092
+Epoch 10/50
+116/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9782 - loss: 0.0818   
+Epoch 10: val_loss improved from 0.00917 to 0.00831, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9782 - loss: 0.0816 - val_accuracy: 0.9981 - val_loss: 0.0083
+Epoch 11/50
+113/118 ━━━━━━━━━━━━━━━━━━━━ 0s 5ms/step - accuracy: 0.9795 - loss: 0.0713   
+Epoch 11: val_loss improved from 0.00831 to 0.00655, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9795 - loss: 0.0713 - val_accuracy: 0.9984 - val_loss: 0.0066
+Epoch 12/50
+112/118 ━━━━━━━━━━━━━━━━━━━━ 0s 6ms/step - accuracy: 0.9832 - loss: 0.0618   
+Epoch 12: val_loss improved from 0.00655 to 0.00613, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 8ms/step - accuracy: 0.9832 - loss: 0.0617 - val_accuracy: 0.9981 - val_loss: 0.0061
+Epoch 13/50
+118/118 ━━━━━━━━━━━━━━━━━━━━ 0s 6ms/step - accuracy: 0.9809 - loss: 0.0640 
+Epoch 13: val_loss improved from 0.00613 to 0.00597, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 9ms/step - accuracy: 0.9809 - loss: 0.0640 - val_accuracy: 0.9981 - val_loss: 0.0060
+Epoch 14/50
+113/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9810 - loss: 0.0579  
+Epoch 14: val_loss improved from 0.00597 to 0.00380, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9811 - loss: 0.0579 - val_accuracy: 0.9991 - val_loss: 0.0038
+Epoch 15/50
+111/118 ━━━━━━━━━━━━━━━━━━━━ 0s 5ms/step - accuracy: 0.9858 - loss: 0.0452   
+Epoch 15: val_loss improved from 0.00380 to 0.00370, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9858 - loss: 0.0452 - val_accuracy: 0.9984 - val_loss: 0.0037
+Epoch 16/50
+113/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9857 - loss: 0.0486  
+Epoch 16: val_loss did not improve from 0.00370
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9856 - loss: 0.0488 - val_accuracy: 0.9984 - val_loss: 0.0044
+Epoch 17/50
+115/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9850 - loss: 0.0505  
+Epoch 17: val_loss improved from 0.00370 to 0.00303, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9851 - loss: 0.0503 - val_accuracy: 0.9994 - val_loss: 0.0030
+Epoch 18/50
+115/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9853 - loss: 0.0449  
+Epoch 18: val_loss improved from 0.00303 to 0.00234, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9853 - loss: 0.0449 - val_accuracy: 0.9994 - val_loss: 0.0023
+Epoch 19/50
+115/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9874 - loss: 0.0446  
+Epoch 19: val_loss did not improve from 0.00234
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9874 - loss: 0.0445 - val_accuracy: 0.9991 - val_loss: 0.0031
+Epoch 20/50
+115/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9861 - loss: 0.0435  
+Epoch 20: val_loss did not improve from 0.00234
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9861 - loss: 0.0436 - val_accuracy: 0.9991 - val_loss: 0.0027
+Epoch 21/50
+114/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9862 - loss: 0.0469 
+Epoch 21: val_loss did not improve from 0.00234
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9862 - loss: 0.0469 - val_accuracy: 0.9991 - val_loss: 0.0026
+Epoch 22/50
+106/118 ━━━━━━━━━━━━━━━━━━━━ 0s 5ms/step - accuracy: 0.9860 - loss: 0.0410    
+Epoch 22: val_loss improved from 0.00234 to 0.00216, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9862 - loss: 0.0409 - val_accuracy: 0.9994 - val_loss: 0.0022
+Epoch 23/50
+116/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9862 - loss: 0.0403  
+Epoch 23: val_loss improved from 0.00216 to 0.00130, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9862 - loss: 0.0403 - val_accuracy: 0.9994 - val_loss: 0.0013
+Epoch 24/50
+110/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9872 - loss: 0.0437   
+Epoch 24: val_loss did not improve from 0.00130
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9872 - loss: 0.0436 - val_accuracy: 0.9994 - val_loss: 0.0021
+Epoch 25/50
+115/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9891 - loss: 0.0344 
+Epoch 25: val_loss improved from 0.00130 to 0.00124, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9891 - loss: 0.0345 - val_accuracy: 0.9994 - val_loss: 0.0012
+Epoch 26/50
+115/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9889 - loss: 0.0351 
+Epoch 26: val_loss did not improve from 0.00124
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9889 - loss: 0.0351 - val_accuracy: 0.9997 - val_loss: 0.0013
+Epoch 27/50
+109/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9893 - loss: 0.0347 
+Epoch 27: val_loss did not improve from 0.00124
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9892 - loss: 0.0349 - val_accuracy: 0.9994 - val_loss: 0.0024
+Epoch 28/50
+117/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9860 - loss: 0.0385  
+Epoch 28: val_loss did not improve from 0.00124
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9861 - loss: 0.0384 - val_accuracy: 0.9994 - val_loss: 0.0022
+Epoch 29/50
+113/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9912 - loss: 0.0299  
+Epoch 29: val_loss improved from 0.00124 to 0.00071, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9912 - loss: 0.0299 - val_accuracy: 0.9997 - val_loss: 7.1310e-04
+Epoch 30/50
+116/118 ━━━━━━━━━━━━━━━━━━━━ 0s 6ms/step - accuracy: 0.9916 - loss: 0.0284 
+Epoch 30: val_loss did not improve from 0.00071
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 8ms/step - accuracy: 0.9916 - loss: 0.0284 - val_accuracy: 0.9991 - val_loss: 0.0014
+Epoch 31/50
+109/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9883 - loss: 0.0343  
+Epoch 31: val_loss did not improve from 0.00071
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9884 - loss: 0.0342 - val_accuracy: 0.9997 - val_loss: 7.6729e-04
+Epoch 32/50
+118/118 ━━━━━━━━━━━━━━━━━━━━ 0s 5ms/step - accuracy: 0.9913 - loss: 0.0297    
+Epoch 32: val_loss did not improve from 0.00071
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9913 - loss: 0.0297 - val_accuracy: 0.9994 - val_loss: 0.0011
+Epoch 33/50
+117/118 ━━━━━━━━━━━━━━━━━━━━ 0s 5ms/step - accuracy: 0.9911 - loss: 0.0290  
+Epoch 33: val_loss did not improve from 0.00071
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9911 - loss: 0.0290 - val_accuracy: 0.9994 - val_loss: 0.0010
+Epoch 34/50
+113/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9907 - loss: 0.0338  
+Epoch 34: val_loss did not improve from 0.00071
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9907 - loss: 0.0338 - val_accuracy: 0.9994 - val_loss: 0.0011
+Epoch 35/50
+106/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9903 - loss: 0.0335 
+Epoch 35: val_loss improved from 0.00071 to 0.00018, saving model to C:\Users\218708\Desktop\Yogamrit Platform\Model\model_v7.keras
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9904 - loss: 0.0333 - val_accuracy: 1.0000 - val_loss: 1.8407e-04
+Epoch 36/50
+107/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9912 - loss: 0.0297  
+Epoch 36: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9912 - loss: 0.0299 - val_accuracy: 1.0000 - val_loss: 4.0227e-04
+Epoch 37/50
+109/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9907 - loss: 0.0304  
+Epoch 37: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9907 - loss: 0.0304 - val_accuracy: 1.0000 - val_loss: 4.1689e-04
+Epoch 38/50
+110/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9937 - loss: 0.0223  
+Epoch 38: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9936 - loss: 0.0224 - val_accuracy: 1.0000 - val_loss: 4.1005e-04
+Epoch 39/50
+116/118 ━━━━━━━━━━━━━━━━━━━━ 0s 5ms/step - accuracy: 0.9918 - loss: 0.0246    
+Epoch 39: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9918 - loss: 0.0246 - val_accuracy: 0.9997 - val_loss: 6.4660e-04
+Epoch 40/50
+118/118 ━━━━━━━━━━━━━━━━━━━━ 0s 5ms/step - accuracy: 0.9940 - loss: 0.0210    
+Epoch 40: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9940 - loss: 0.0210 - val_accuracy: 0.9997 - val_loss: 6.1059e-04
+Epoch 41/50
+118/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9890 - loss: 0.0368 
+Epoch 41: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9890 - loss: 0.0367 - val_accuracy: 1.0000 - val_loss: 1.8892e-04
+Epoch 42/50
+111/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9937 - loss: 0.0208 
+Epoch 42: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9936 - loss: 0.0211 - val_accuracy: 1.0000 - val_loss: 2.0476e-04
+Epoch 43/50
+114/118 ━━━━━━━━━━━━━━━━━━━━ 0s 5ms/step - accuracy: 0.9924 - loss: 0.0249  
+Epoch 43: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9924 - loss: 0.0250 - val_accuracy: 1.0000 - val_loss: 4.8891e-04
+Epoch 44/50
+114/118 ━━━━━━━━━━━━━━━━━━━━ 0s 5ms/step - accuracy: 0.9942 - loss: 0.0192   
+Epoch 44: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9942 - loss: 0.0191 - val_accuracy: 1.0000 - val_loss: 4.3198e-04
+Epoch 45/50
+114/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9953 - loss: 0.0197  
+Epoch 45: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9953 - loss: 0.0198 - val_accuracy: 1.0000 - val_loss: 3.4009e-04
+Epoch 46/50
+109/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9920 - loss: 0.0291  
+Epoch 46: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9921 - loss: 0.0288 - val_accuracy: 1.0000 - val_loss: 4.6939e-04
+Epoch 47/50
+118/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9887 - loss: 0.0344  
+Epoch 47: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9887 - loss: 0.0344 - val_accuracy: 1.0000 - val_loss: 2.9227e-04
+Epoch 48/50
+115/118 ━━━━━━━━━━━━━━━━━━━━ 0s 5ms/step - accuracy: 0.9939 - loss: 0.0224   
+Epoch 48: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9939 - loss: 0.0225 - val_accuracy: 0.9997 - val_loss: 8.4825e-04
+Epoch 49/50
+107/118 ━━━━━━━━━━━━━━━━━━━━ 0s 4ms/step - accuracy: 0.9949 - loss: 0.0236 
+Epoch 49: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 6ms/step - accuracy: 0.9948 - loss: 0.0236 - val_accuracy: 0.9997 - val_loss: 5.2654e-04
+Epoch 50/50
+107/118 ━━━━━━━━━━━━━━━━━━━━ 0s 5ms/step - accuracy: 0.9934 - loss: 0.0253    
+Epoch 50: val_loss did not improve from 0.00018
+118/118 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9934 - loss: 0.0252 - val_accuracy: 0.9997 - val_loss: 4.7673e-04
+51/51 ━━━━━━━━━━━━━━━━━━━━ 0s 3ms/step - accuracy: 0.9998 - loss: 3.1829e-04 
+Validation Loss: 0.000476729852380231, Validation Accuracy: 0.9996890425682068
+101/101 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step   
+
+Model Performance Metrics:
+Accuracy: 0.9997
+Precision: 0.9997
+Recall: 0.9997
+F1-Score: 0.9997
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       1.00      1.00      1.00       626
+           4       1.00      1.00      1.00       528
+           5       1.00      1.00      1.00       739
+           6       1.00      1.00      1.00       197
+
+    accuracy                           1.00      3216
+   macro avg       1.00      1.00      1.00      3216
+weighted avg       1.00      1.00      1.00      3216
+
+PS C:\Users\218708\Desktop\Yogamrit Platform>
+fwd-i-search: _
