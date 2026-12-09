@@ -1,0 +1,201 @@
+{
+  "Hasta Uttanasan": {
+    "id": "Hasta Uttanasan",
+    "asana_name": "Hasta Uttanasana (Raised Arms Pose)",
+    "sanskrit_name": "Hasta Uttanasana",
+    "english_name": "Raised Arms Pose",
+    "category": "Standing",
+    "focus": "Spinal Extension & Chest Opening",
+    "dos": [
+      "Ground evenly through both feet and engage the thighs and core.",
+      "Reach upward through the fingertips to lengthen the spine before introducing a gentle upper-back arch.",
+      "Keep the shoulders relaxed down away from the ears even as arms lift.",
+      "Coordinate the upward reach with a smooth, deep inhalation."
+    ],
+    "donts": [
+      "Avoid collapsing into the lower back by pushing the hips excessively forward.",
+      "Do not drop the head completely backward if it compresses the neck.",
+      "Avoid locking the knees or flaring the ribcage uncontrollably."
+    ],
+    "benefits": [
+      "May help stretch the abdomen, chest, shoulders, and side body.",
+      "Can encourage deeper inhalation by expanding the ribcage.",
+      "Often relieves stiffness from prolonged forward-leaning posture."
+    ],
+    "precautions": [
+      "Individuals with lower back pain or spinal instability should keep the movement purely vertical without a backbend.",
+      "Those with shoulder injuries or neck pain should keep arms wider and gaze forward.",
+      "People prone to dizziness or low blood pressure should move slowly."
+    ]
+  },
+  "Panchim Uttanasan": {
+    "id": "Panchim Uttanasan",
+    "asana_name": "Paschimottanasana (Seated Forward Bend)",
+    "sanskrit_name": "Paschimottanasana",
+    "english_name": "Seated Forward Bend",
+    "category": "Seated",
+    "focus": "Posterior Chain & Hamstring Flexion",
+    "dos": [
+      "Hinge forward from the hip joints rather than rounding from the mid-back.",
+      "Keep the spine long and chest open as you reach forward.",
+      "Bend the knees slightly if the hamstrings or lower back feel tight.",
+      "Use a yoga strap around the balls of the feet if reaching the feet comfortably is difficult."
+    ],
+    "donts": [
+      "Avoid forcing the head down toward the knees by rounding the upper back aggressively.",
+      "Do not lock the knees forcefully or bounce into the stretch.",
+      "Avoid holding tension in the neck and shoulders."
+    ],
+    "benefits": [
+      "May help stretch the hamstrings, calves, and muscles along the back.",
+      "Can promote a sense of calm and relaxation when paired with slow breathing.",
+      "Often supports flexibility in the posterior chain."
+    ],
+    "precautions": [
+      "Individuals with herniated discs, sciatica, or acute lower back injuries should avoid deep forward flexion or keep knees generously bent.",
+      "Those with hamstring tears or tight hamstrings should proceed gradually without strain.",
+      "Avoid deep compression of the abdomen during pregnancy."
+    ]
+  },
+  "Vrikshasana": {
+    "id": "Vrikshasana",
+    "asana_name": "Vrikshasana (Tree Pose)",
+    "sanskrit_name": "Vrikshasana",
+    "english_name": "Tree Pose",
+    "category": "Standing Balance",
+    "focus": "Balance, Core Stability & Leg Strength",
+    "dos": [
+      "Fix your gaze on a steady focal point (drishti) to maintain balance.",
+      "Keep the standing leg strong and engaged without locking the knee.",
+      "Place the raised foot firmly against the inner thigh or calf (avoiding the knee joint).",
+      "Lengthen the spine upward and keep the shoulders relaxed away from the ears."
+    ],
+    "donts": [
+      "Do not press the raised foot directly against the side of the standing knee.",
+      "Avoid letting the hip of the standing leg jut out to the side.",
+      "Do not hold your breath; maintain steady, natural breathing."
+    ],
+    "benefits": [
+      "May help improve balance, stability, and neuromuscular coordination.",
+      "Can strengthen the ankles, calves, thighs, and core muscles.",
+      "Often supports better posture and mental focus."
+    ],
+    "precautions": [
+      "Individuals with severe balance issues or vertigo should practice near a wall or chair for support.",
+      "Those with recent ankle, knee, or hip injuries should exercise caution or modify the foot placement."
+    ]
+  },
+  "Vajrasana": {
+    "id": "Vajrasana",
+    "asana_name": "Vajrasana (Thunderbolt / Diamond Pose)",
+    "sanskrit_name": "Vajrasana",
+    "english_name": "Thunderbolt / Diamond Pose",
+    "category": "Seated Kneeling",
+    "focus": "Upright Spinal Alignment & Digestion",
+    "dos": [
+      "Sit upright with the spine tall, neutral, and aligned over the pelvis.",
+      "Rest the palms gently on the thighs and keep the shoulders relaxed.",
+      "Keep the big toes touching and heels slightly apart to cradle the sitting bones.",
+      "Use a folded blanket or cushion under the ankles or between the calves and thighs if needed."
+    ],
+    "donts": [
+      "Avoid slouching or rounding the lower back.",
+      "Do not ignore sharp pain or numbness in the knees or ankles.",
+      "Avoid staying in the pose if circulation in the lower legs feels restricted."
+    ],
+    "benefits": [
+      "Commonly used to support comfortable upright posture for breathing exercises and meditation.",
+      "May aid digestion when practiced gently after meals.",
+      "Can gently stretch the tops of the feet, ankles, and quadriceps."
+    ],
+    "precautions": [
+      "Individuals with knee injuries, osteoarthritis of the knee, or recent ankle surgery should avoid or use substantial cushioning.",
+      "Those with slipped disc conditions in the lower spine should consult a professional before prolonged sitting."
+    ]
+  },
+  "Taadasana": {
+    "id": "Taadasana",
+    "asana_name": "Tadasana (Mountain Pose)",
+    "sanskrit_name": "Tadasana",
+    "english_name": "Mountain Pose",
+    "category": "Standing",
+    "focus": "Foundational Postural Alignment",
+    "dos": [
+      "Distribute body weight evenly across the heels and balls of both feet.",
+      "Engage the thighs lightly, keep a micro-softness in the knees, and maintain a neutral pelvis.",
+      "Draw the shoulders back and down with arms relaxed alongside the body.",
+      "Lengthen the crown of the head upward with the chin parallel to the floor."
+    ],
+    "donts": [
+      "Avoid hyperextending or locking the knees backward.",
+      "Do not over-arch the lower back or thrust the ribs forward.",
+      "Avoid tensing the jaw, neck, or shoulders."
+    ],
+    "benefits": [
+      "Supports postural awareness and full-body alignment.",
+      "May help strengthen the feet, ankles, legs, and postural core muscles.",
+      "Serves as a foundational stance for balance and breathing awareness."
+    ],
+    "precautions": [
+      "Individuals experiencing dizziness, vertigo, or lightheadedness should practice with feet hip-width apart or near a wall.",
+      "Those with low blood pressure should avoid standing completely still for extended periods."
+    ]
+  },
+  "Padmasana": {
+    "id": "Padmasana",
+    "asana_name": "Padmasana (Lotus Pose)",
+    "sanskrit_name": "Padmasana",
+    "english_name": "Lotus Pose",
+    "category": "Seated Meditative",
+    "focus": "Hip Mobility & Meditative Stillness",
+    "dos": [
+      "Warm up the hips gently before crossing each foot onto the opposite upper thigh.",
+      "Sit upright with the spine tall and shoulders relaxed over the hips.",
+      "Rest the hands comfortably on the knees (such as Gyan or Chin mudra).",
+      "Support the knees with folded blankets or transition to Half Lotus (Ardha Padmasana) if needed."
+    ],
+    "donts": [
+      "Do not force the knees toward the floor or crank the ankles into position.",
+      "Avoid rounding the lower back or slouching the shoulders forward.",
+      "Do not hold the pose if you feel twisting pressure or pain in the knee joints."
+    ],
+    "benefits": [
+      "Provides a stable, grounded base for pranayama and seated meditation.",
+      "May help open the hips and stretch the ankles and thighs over gradual practice.",
+      "Encourages upright spinal alignment and calm breathing awareness."
+    ],
+    "precautions": [
+      "Avoid this pose if you have acute or chronic knee, ankle, or hip joint injuries.",
+      "Individuals with sciatica or tight hips should use Sukhasana or Ardha Padmasana instead."
+    ]
+  },
+  "Bhujangasana": {
+    "id": "Bhujangasana",
+    "asana_name": "Bhujangasana (Cobra Pose)",
+    "sanskrit_name": "Bhujangasana",
+    "english_name": "Cobra Pose",
+    "category": "Prone Backbend",
+    "focus": "Thoracic Extension & Back Strength",
+    "dos": [
+      "Maintain slow, controlled movement using back muscles rather than pushing solely with the hands.",
+      "Keep the elbows slightly bent and tucked close to the ribs.",
+      "Keep shoulders relaxed and drawn back away from the ears.",
+      "Press the tops of the feet and pelvis gently into the mat."
+    ],
+    "donts": [
+      "Avoid forcing or crunching the lower back by lifting too high too quickly.",
+      "Do not overextend or drop the neck backward; keep the gaze slightly forward or down.",
+      "Avoid shrugging the shoulders up toward the ears."
+    ],
+    "benefits": [
+      "May help strengthen the muscles of the spine and upper back.",
+      "Can gently stretch the chest, shoulders, and abdominal area.",
+      "Often helps counteract prolonged sitting posture."
+    ],
+    "precautions": [
+      "Individuals with acute lower back pain, herniated discs, or spondylolisthesis should avoid or modify this pose.",
+      "Avoid during pregnancy or immediately following abdominal surgery.",
+      "Those with wrist pain or carpal tunnel syndrome should minimize weight on the hands."
+    ]
+  }
+}

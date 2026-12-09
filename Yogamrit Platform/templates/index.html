@@ -1,82 +1,526 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Live Camera Background</title>
-<style>
-body {
-  margin: 0;
-  padding: 0;
-  border: 5px solid black; /* Black border for the entire page */
-  overflow: hidden; /* Hide scrollbars if camera feed overflows */
-  position: relative; /* Needed for absolute positioning of elements */
-}
-
-#camera-feed {
-  position: fixed; /* Fixed position to cover the entire viewport */
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover; /* Cover the entire container */
-  z-index: -1; /* Place behind other elements */
-}
-
-#text-container {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  background-color: rgba(128, 128, 128, 0.5); /* Semi-transparent grey */
-  padding: 10px;
-  border-radius: 5px;
-  color: white; /* Text color */
-}
-
-#logo-container {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  text-align: right; /* Align text and logo to the right */
-}
-
-#logo-container img {
-  max-width: 100px; /* Adjust logo size as needed */
-  height: auto;
-  display: block; /* Ensure the image is a block-level element */
-  margin-top: 5px; /* Add some spacing between text and logo */
-
-}
-
-#logo-text{
-  color:white;
-}
-
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yogamrit — AI Yoga Pose Detection &amp; Posture Analysis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+  <div class="app-shell">
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
 
-<video id="camera-feed" autoplay playsinline></video>
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Yogamrit logo" class="brand-logo">
+        <div>
+          <div class="brand-title">Yogamrit</div>
+          <div class="brand-sub">Yoga Posture Intelligence</div>
+        </div>
+      </div>
 
-<div id="text-container">
-  This is some text over the camera feed.
-</div>
+      <nav class="nav-list" aria-label="Primary Navigation">
+        <button class="nav-item active" data-section="overview">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Overview
+        </button>
+        <button class="nav-item" data-section="live-detection">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          Live Asana Detection
+        </button>
+        <button class="nav-item" data-section="posture-analysis">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M12 7v7l-4 5m4-5l4 5M6 11l6-2 6 2"/></svg>
+          Posture Analysis
+        </button>
+        <button class="nav-item" data-section="asana-guide">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Asana Guide
+        </button>
+        <button class="nav-item" data-section="model-analytics">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+          Model Analytics
+        </button>
+        <button class="nav-item" data-section="about">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
+          About the Project
+        </button>
+      </nav>
 
-<div id="logo-container">
-  <div id="logo-text">YOGAMRIT</div>
-  <img src="your-logo.png" alt="Logo"> </div>
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span id="engine-status-dot" class="status-dot"></span>
+          <span id="engine-status-text">Checking inference engine...</span>
+        </div>
+        <button id="open-qr-btn-side" class="btn btn-sm" type="button">
+          Share via QR Code
+        </button>
+      </div>
+    </aside>
 
-<script>
-  async function initCamera() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      const video = document.getElementById('camera-feed');
-      video.srcObject = stream;
-    } catch (error) {
-      console.error('Error accessing camera:', error);
-    }
-  }
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Toggle Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <h1 id="topbar-title" class="page-title">Overview</h1>
+        </div>
 
-  initCamera();
-</script>
+        <div class="topbar-actions">
+          <label for="global-model-select" class="card-subtitle" style="margin:0;">Active Model:</label>
+          <select id="global-model-select" class="select-control" aria-label="Select classification model">
+            <option value="dnn" selected>DNN Classifier (Default)</option>
+            <option value="lstm">LSTM Classifier</option>
+          </select>
+          <button id="open-qr-btn" class="btn" type="button">QR Code</button>
+        </div>
+      </header>
 
+      <main class="content">
+        <!-- 1. Overview / Home -->
+        <section id="section-overview" class="view-section active">
+          <div class="stack-md">
+            <div class="card hero-card">
+              <div>
+                <span class="eyebrow">Real-Time Computer Vision &amp; Biomechanics</span>
+                <h2 class="hero-title">AI-Assisted Yoga Asana Detection &amp; Alignment Feedback</h2>
+                <p class="hero-desc">
+                  Yogamrit extracts 18 skeletal keypoints with MediaPipe Pose, normalizes coordinates around the nose landmark, classifies across 7 traditional asanas (plus No Asana) using trained DNN and LSTM models, and evaluates joint angles against reference alignments in real time.
+                </p>
+                <div class="hero-actions">
+                  <button class="btn btn-primary" type="button" data-nav="live-detection">Launch Live Detection</button>
+                  <button class="btn" type="button" data-nav="asana-guide">Browse Asana Guide</button>
+                  <button class="btn" type="button" data-nav="model-analytics">View Session Analytics</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-4">
+              <div class="card stat-card">
+                <div class="stat-label">Supported Asanas</div>
+                <div class="stat-value" id="overview-pose-count">7</div>
+                <div class="stat-meta">+1 No Asana safety class</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Default Classifier</div>
+                <div class="stat-value" style="font-size:20px;">DNN_Model.keras</div>
+                <div class="stat-meta">TensorFlow / Keras (36 inputs)</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Secondary Classifier</div>
+                <div class="stat-value" style="font-size:20px;">LSTM_Model.pth</div>
+                <div class="stat-meta">PyTorch sequence classifier</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Session Frames</div>
+                <div class="stat-value" id="overview-session-frames">0</div>
+                <div class="stat-meta">Processed in current session</div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Supported Yoga Asanas</h3>
+                    <p class="card-subtitle">Click any pose to open its Do's, Don'ts, Benefits &amp; Precautions</p>
+                  </div>
+                </div>
+                <div id="overview-pose-chips" class="pose-chip-grid"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Inference Pipeline</h3>
+                    <p class="card-subtitle">End-to-end processing preserved from trained models</p>
+                  </div>
+                </div>
+                <ol class="guide-list" style="margin-top:4px;">
+                  <li><strong>Capture:</strong> Browser webcam (<span class="mono">getUserMedia</span>) or uploaded image/video frame sent to Flask.</li>
+                  <li><strong>Landmark Extraction:</strong> MediaPipe Pose extracts 17 body landmarks + 1 computed mid-hip point.</li>
+                  <li><strong>Preprocessing:</strong> Pixel scaling, nose-origin translation, and max-abs normalization (36 features).</li>
+                  <li><strong>Classification &amp; Correction:</strong> <span class="mono">DNN_Model.keras</span> / <span class="mono">LSTM_Model.pth</span> + 12-segment angle check against <span class="mono">data_correction_v3.csv</span>.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Live Asana Detection -->
+        <section id="section-live-detection" class="view-section">
+          <div class="stack-md">
+            <div class="card">
+              <div class="controls-bar">
+                <button id="start-cam-btn" class="btn btn-primary" type="button">Start Webcam</button>
+                <button id="stop-cam-btn" class="btn btn-danger" type="button" disabled>Stop Webcam</button>
+                <button id="flip-cam-btn" class="btn" type="button">Switch Camera</button>
+                <label class="btn" style="cursor:pointer;">
+                  Upload Image / Video
+                  <input id="media-upload-input" type="file" accept="image/*,video/*" hidden>
+                </label>
+                <button id="stop-video-btn" class="btn btn-sm" type="button" style="display:none;">Stop Video</button>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;margin-left:auto;">
+                  <input id="toggle-points" type="checkbox" checked> Show Skeleton
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;">
+                  <input id="toggle-mirror" type="checkbox" checked> Mirror
+                </label>
+                <button id="reset-session-btn" class="btn btn-sm" type="button">Reset Session</button>
+              </div>
+
+              <div id="live-alert" class="badge badge-warn" style="display:none;margin-bottom:12px;"></div>
+
+              <div class="studio-layout">
+                <div>
+                  <div class="stage-box">
+                    <video id="webcam-video" autoplay playsinline muted style="display:none;"></video>
+                    <video id="upload-video" playsinline muted style="display:none;"></video>
+                    <canvas id="capture-canvas" hidden></canvas>
+                    <img id="annotated-feed" alt="Annotated Yoga Pose Output" style="display:none;">
+                    <div id="stage-placeholder" class="stage-placeholder">
+                      <strong>No active camera or media stream</strong>
+                      <p style="margin:8px 0 0;font-size:13px;color:#9fb0a8;">
+                        Click <strong>Start Webcam</strong> to stream frames from your browser camera, or <strong>Upload Image / Video</strong> to run DNN/LSTM pose detection on a recorded clip or photo.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="legend-row">
+                    <span class="legend-item"><span class="swatch" style="background:#16a34a;"></span> Accurate (&le; threshold)</span>
+                    <span class="legend-item"><span class="swatch" style="background:#d97706;"></span> Imperfect (&gt; threshold)</span>
+                    <span class="legend-item"><span class="swatch" style="background:#dc2626;"></span> Flawed (&gt; threshold + 30&deg;)</span>
+                    <span class="legend-item" id="live-fps-badge">Status: Idle</span>
+                  </div>
+                </div>
+
+                <div class="stack-md">
+                  <div class="card" style="padding:16px;">
+                    <div class="stat-label">Detected Asana</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;">
+                      <div id="live-pose-name" class="stat-value" style="font-size:21px;margin:0;">Waiting...</div>
+                      <span id="live-landmarks-badge" class="badge">No Landmarks</span>
+                    </div>
+                    <div class="grid-2" style="margin-top:14px;gap:10px;">
+                      <div style="background:var(--surface-muted);padding:10px;border-radius:8px;">
+                        <div class="stat-label">Model Confidence</div>
+                        <div id="live-confidence" class="stat-value" style="font-size:18px;">&mdash;</div>
+                      </div>
+                      <div style="background:var(--surface-muted);padding:10px;border-radius:8px;">
+                        <div class="stat-label">Avg. Accuracy</div>
+                        <div id="live-avg-accuracy" class="stat-value" style="font-size:18px;">&mdash;</div>
+                      </div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:12.5px;color:var(--text-muted);">
+                      <span>Angle Threshold: <strong id="live-threshold" class="mono">15&deg;</strong></span>
+                      <span>Ref Orientation: <strong id="live-orientation">&mdash;</strong></span>
+                    </div>
+                  </div>
+
+                  <div class="card" style="padding:16px;">
+                    <div class="card-header" style="margin-bottom:8px;">
+                      <h3 class="card-title">Live Pose Guidance</h3>
+                      <button class="btn btn-sm" type="button" data-nav="posture-analysis">Joint Breakdown &rarr;</button>
+                    </div>
+                    <div id="live-guidance-body" class="empty-state" style="padding:16px;">
+                      Hold a supported yoga pose in view to display real-time Do's, Don'ts, Benefits &amp; Precautions.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Posture Analysis -->
+        <section id="section-posture-analysis" class="view-section">
+          <div class="stack-md">
+            <div class="grid-4">
+              <div class="card stat-card">
+                <div class="stat-label">Accurate Segments</div>
+                <div id="pa-accurate-count" class="stat-value" style="color:var(--good);">0</div>
+                <div class="stat-meta">Within dynamic angle threshold</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Imperfect Segments</div>
+                <div id="pa-imperfect-count" class="stat-value" style="color:var(--warn);">0</div>
+                <div class="stat-meta">Minor alignment deviation</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Flawed Segments</div>
+                <div id="pa-flawed-count" class="stat-value" style="color:var(--bad);">0</div>
+                <div class="stat-meta">Deviation &gt; threshold + 30&deg;</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Dynamic Threshold</div>
+                <div id="pa-threshold" class="stat-value mono">15&deg;</div>
+                <div id="pa-orientation" class="stat-meta">Orientation: &mdash;</div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Pose Distribution</h3>
+                    <p class="card-subtitle">Matplotlib summary across the last 50 pose frames</p>
+                  </div>
+                </div>
+                <div id="pa-pie-wrap" class="chart-frame">
+                  <div class="empty-state" style="width:100%;">Analyze a yoga pose frame to generate the distribution chart.</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Accuracy Over Time</h3>
+                    <p class="card-subtitle">Weighted frame posture accuracy (%) across recent history</p>
+                  </div>
+                </div>
+                <div id="pa-line-wrap" class="chart-frame">
+                  <div class="empty-state" style="width:100%;">Analyze a yoga pose frame to generate the accuracy timeline.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Joint-by-Joint Angle Comparison</h3>
+                  <p class="card-subtitle">Real-time measured angles vs. reference pose geometry (<span class="mono">data_correction_v3.csv</span>)</p>
+                </div>
+                <span id="pa-pose-badge" class="badge">No Active Pose</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Joint / Landmark</th>
+                      <th>Measured Angle</th>
+                      <th>Reference Angle</th>
+                      <th>Deviation</th>
+                      <th>Alignment Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pa-joint-tbody">
+                    <tr>
+                      <td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">
+                        No joint angle comparison available yet. Start webcam or upload an image in Live Asana Detection.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Asana Guide -->
+        <section id="section-asana-guide" class="view-section">
+          <div class="stack-md">
+            <div class="card">
+              <div class="controls-bar" style="margin-bottom:0;">
+                <input id="guide-search" class="input-control" type="search" placeholder="Search asana, benefits, or precautions..." style="flex:1;min-width:220px;">
+                <select id="guide-category-filter" class="select-control" aria-label="Filter poses by category">
+                  <option value="all">All Categories</option>
+                </select>
+              </div>
+            </div>
+            <div id="guide-grid" class="guide-grid">
+              <div class="empty-state">Loading Asana Guide...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Model Analytics -->
+        <section id="section-model-analytics" class="view-section">
+          <div class="stack-md">
+            <div class="grid-4">
+              <div class="card stat-card">
+                <div class="stat-label">Active Classifier</div>
+                <div id="ma-active-model" class="stat-value" style="font-size:19px;">DNN Classifier</div>
+                <div id="ma-active-framework" class="stat-meta">TensorFlow / Keras</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Latest Confidence</div>
+                <div id="ma-confidence" class="stat-value">&mdash;</div>
+                <div class="stat-meta">Gate threshold: 80.0%</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Avg. Pose Accuracy</div>
+                <div id="ma-avg-accuracy" class="stat-value">&mdash;</div>
+                <div class="stat-meta">Last 50 pose frames</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Frames Analyzed</div>
+                <div id="ma-frames" class="stat-value">0</div>
+                <div class="stat-meta">Current session total</div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Live 8-Class Softmax Probabilities</h3>
+                    <p class="card-subtitle">Actual output probabilities from the active neural network</p>
+                  </div>
+                </div>
+                <div id="ma-prob-bars" class="empty-state">
+                  Run Live Asana Detection or upload an image with visible body landmarks to view real-time class probabilities.
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Session Class Distribution</h3>
+                    <p class="card-subtitle">Cumulative frames classified per label in this session</p>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Class Label</th>
+                        <th>Frames</th>
+                        <th>Session Share</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ma-counts-tbody">
+                      <tr>
+                        <td colspan="3" style="text-align:center;color:var(--text-muted);padding:18px;">
+                          No frames processed in this session yet.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Pose Distribution Chart</h3>
+                    <p class="card-subtitle">Live Matplotlib pie chart (Accurate / Imperfect / Flawed)</p>
+                  </div>
+                </div>
+                <div id="ma-pie-wrap" class="chart-frame">
+                  <div class="empty-state" style="width:100%;">No pose distribution chart generated yet.</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Posture Accuracy Timeline</h3>
+                    <p class="card-subtitle">Live Matplotlib accuracy trend across recent frames</p>
+                  </div>
+                </div>
+                <div id="ma-line-wrap" class="chart-frame">
+                  <div class="empty-state" style="width:100%;">No accuracy timeline generated yet.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Deployed Models</h3>
+                  <p class="card-subtitle">Loaded model artifacts preserved under <span class="mono">Model/FinalModels/</span></p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>Artifact File</th>
+                      <th>Framework</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ma-models-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. About the Project -->
+        <section id="section-about" class="view-section">
+          <div class="stack-md">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">About Yogamrit</h2>
+                  <p class="card-subtitle">Architecture, feature engineering, and posture evaluation methodology</p>
+                </div>
+                <span class="badge badge-primary">Interview Demo Build</span>
+              </div>
+              <p>
+                Yogamrit is a computer-vision yoga guidance platform designed to recognize asanas and evaluate postural alignment in real time without wearable sensors. It combines MediaPipe Pose estimation with lightweight neural classifiers and deterministic biomechanics angle checks.
+              </p>
+            </div>
+
+            <div class="grid-3">
+              <div class="card">
+                <h3 class="card-title">Landmark Feature Vector</h3>
+                <p class="card-subtitle">36 normalized spatial coordinates</p>
+                <ul class="guide-list" style="margin-top:10px;">
+                  <li>17 MediaPipe upper/lower body landmarks (nose through foot indices).</li>
+                  <li>18th synthetic landmark at the midpoint of left and right hips.</li>
+                  <li>Translated relative to the nose and scaled by maximum absolute coordinate so predictions remain invariant to camera distance and position.</li>
+                </ul>
+              </div>
+
+              <div class="card">
+                <h3 class="card-title">Dual Neural Classifiers</h3>
+                <p class="card-subtitle">8-class softmax predictions</p>
+                <ul class="guide-list" style="margin-top:10px;">
+                  <li><strong>DNN_Model.keras (Default):</strong> Feed-forward dense network (36 → 30 → 15 → 8) with BatchNormalization and Dropout.</li>
+                  <li><strong>LSTM_Model.pth:</strong> PyTorch recurrent classifier (36 → hidden 16 → 8) evaluated with <span class="mono">torch.no_grad()</span>.</li>
+                  <li>Confidence gating at <span class="mono">0.80</span> threshold with 1-second debounce and explicit <span class="mono">No Asana</span> handling.</li>
+                </ul>
+              </div>
+
+              <div class="card">
+                <h3 class="card-title">Adaptive Angle Correction</h3>
+                <p class="card-subtitle">Biomechanical skeleton feedback</p>
+                <ul class="guide-list" style="margin-top:10px;">
+                  <li>Evaluates 12 three-point joint angles against both standard and mirrored reference poses in <span class="mono">data_correction_v3.csv</span>.</li>
+                  <li>Color-codes segments: Green (accurate), Yellow (&gt; threshold), and Red (&gt; threshold + 30°).</li>
+                  <li>Dynamic threshold adapts between <span class="mono">10°</span> and <span class="mono">30°</span> based on recent frame error rate.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- QR Share Modal -->
+  <div id="qr-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-card">
+      <h3 id="qr-modal-title" class="card-title" style="font-size:17px;">Share Yogamrit via QR Code</h3>
+      <p class="card-subtitle">Scan with a phone or tablet camera during interviews to open the live app.</p>
+      <div id="qr-svg-container" class="qr-box"></div>
+      <div id="qr-url-display" class="url-box mono"></div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button id="copy-url-btn" class="btn btn-primary btn-sm" type="button">Copy URL</button>
+        <button id="download-qr-btn" class="btn btn-sm" type="button">Download QR SVG</button>
+        <button id="close-qr-btn" class="btn btn-sm" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/qr.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
