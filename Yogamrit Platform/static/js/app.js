@@ -380,6 +380,9 @@
 
   function renderGuidanceInto(container, guide) {
     if (!container) return;
+    const key = guide ? guide.asana_name : "";
+    if (container.dataset.guideKey === key) return; // same pose, nothing to rebuild
+    container.dataset.guideKey = key;
     if (!guide) {
       container.className = "empty-state";
       container.style.padding = "16px";
@@ -522,16 +525,17 @@
     window.YogamritApp?.onResultUpdated?.(res);
   }
 
-  async function sendCanvasFrame(canvas, opts = {}) {
-    if (state.inFlight && !opts.force) return;
+    async function sendCanvasFrame(canvas, opts = {}) {
+    if (state.inFlight && !opts.force) return false;
     state.inFlight = true;
     const t0 = performance.now();
 
     try {
       const blob = await new Promise((resolve) =>
-        canvas.toBlob(resolve, "image/jpeg", 0.8)
+        canvas.toBlob(resolve, "image/jpeg", 0.7)
       );
-      if (!blob) return;
+      if (!blob) return false;
+      const t1 = performance.now(); // JPEG encode done
 
       const fd = new FormData();
       fd.append("image", blob, "frame.jpg");
@@ -552,21 +556,34 @@
       fd.append("force_detect", String(Boolean(opts.forceDetect)));
 
       const resp = await fetch("/api/analyze", { method: "POST", body: fd });
+      const t2 = performance.now(); // headers received
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
+      const t3 = performance.now(); // body downloaded + parsed
       updateUIWithResult(data);
+      const t4 = performance.now(); // DOM updated
 
-      const ms = Math.round(performance.now() - t0);
+      const tm = data.timing || {};
+      const net = Math.max(0, Math.round(t2 - t1 - (tm.server_ms || 0)));
       const fpsEl = document.getElementById("live-fps-badge");
-      if (fpsEl) fpsEl.textContent = `Latency: ${ms} ms`;
+      if (fpsEl) {
+        fpsEl.textContent =
+          `Total ${Math.round(t4 - t0)} ms | enc ${Math.round(t1 - t0)} | ` +
+          `srv ${Math.round(tm.server_ms || 0)} | net ${net} | ` +
+          `parse ${Math.round(t3 - t2)} | render ${Math.round(t4 - t3)}`;
+      }
+      console.log("[perf]", { ...tm, enc: t1 - t0, net, parse: t3 - t2, render: t4 - t3 });
+      return true;
     } catch (err) {
       console.error("Frame analysis error:", err);
       showLiveAlert("Failed to analyze frame. Check server connection.");
+      return false;
     } finally {
       state.inFlight = false;
     }
   }
 
+  const CAPTURE_WIDTH = 640; // tune in Stage 2
   function scheduleVideoElementLoop(videoEl, isWebcam) {
     const canvas = document.getElementById("capture-canvas");
     const ctx = canvas.getContext("2d");
@@ -579,19 +596,20 @@
         return;
       }
 
+      let sent = false;
       if (videoEl.videoWidth > 0 && videoEl.videoHeight > 0 && !state.inFlight) {
-        const targetW = 640;
+        const targetW = CAPTURE_WIDTH;
         const targetH = Math.round(
           (videoEl.videoHeight / videoEl.videoWidth) * targetW
         );
         canvas.width = targetW;
         canvas.height = targetH;
         ctx.drawImage(videoEl, 0, 0, targetW, targetH);
-        await sendCanvasFrame(canvas, { mirror: isWebcam });
+        sent = await sendCanvasFrame(canvas, { mirror: isWebcam });
       }
 
       if (state.runningLoop) {
-        setTimeout(step, 120);
+        setTimeout(step, sent ? 0 : 100);
       }
     }
 

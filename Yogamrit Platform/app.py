@@ -1,5 +1,6 @@
 import base64
 import os
+import time
 
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
@@ -83,7 +84,9 @@ def api_load_model():
 
 @app.route("/api/analyze", methods=["POST"])
 def api_analyze():
+    t_req = time.perf_counter()
     frame = _decode_image_from_request()
+    t_dec = time.perf_counter()
     if frame is None:
         return jsonify({"error": "Valid image frame is required"}), 400
 
@@ -112,7 +115,10 @@ def api_analyze():
         show_all_points=show_all_points,
         force_detect=force_detect,
     )
+    
     result["guide"] = get_asana_info(result.get("pose"))
+    result["timing"]["decode_ms"] = round((t_dec - t_req) * 1000, 1)
+    result["timing"]["server_ms"] = round((time.perf_counter() - t_req) * 1000, 1)
     return jsonify(result)
 
 

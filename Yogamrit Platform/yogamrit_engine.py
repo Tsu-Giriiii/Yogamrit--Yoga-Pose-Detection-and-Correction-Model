@@ -87,6 +87,7 @@ THRESHOLD_MULTIPLIER = 2
 DEBOUNCE_THRESHOLD_TIME = 1.0
 PLOT_COUNT_THRESHOLD = 50
 WARNING_ACCURACY_THRESHOLD = 0.25
+CHART_INTERVAL = 1.5  # seconds between chart re-renders (set to 0 to revert to per-frame)
 
 
 def calculate_angle(a, b, c):
@@ -376,6 +377,7 @@ class SessionAnalyzer:
         self.points_new_coll = [0 for _ in range(len(POSES) + 1)]
         self.frames_processed = 0
         self.pose_counts: Dict[str, int] = {name: 0 for name in ALL_CLASSES}
+        self.last_chart_time = 0.0
 
     def close(self):
         try:
@@ -392,6 +394,8 @@ class SessionAnalyzer:
         force_detect: bool = False,
     ) -> Dict[str, Any]:
         with self.lock:
+            t_start = time.perf_counter()
+            infer_ms = 0.0
             self.last_used = time.time()
             if show_all_points is not None:
                 self.show_all_points = show_all_points
@@ -405,6 +409,7 @@ class SessionAnalyzer:
 
             frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             results = self.pose_detector.process(frame_rgb)
+            t_pose = time.perf_counter()
 
             now = time.time()
             if force_detect or (now - self.debounce) > DEBOUNCE_TIME:
@@ -437,7 +442,9 @@ class SessionAnalyzer:
                 if self.perform_detect:
                     self.perform_detect = False
                     norm = landmark_list(frame, self.points_new_coll)
+                    t_inf = time.perf_counter()
                     predict_model, prediction = model.predict(np.array([norm]))
+                    infer_ms = (time.perf_counter() - t_inf) * 1000
                     self.last_probs = [float(p) for p in predict_model]
 
                     if prediction != 7:  # No Asana
@@ -665,6 +672,7 @@ class SessionAnalyzer:
             if self.prev_text and self.prev_text in self.pose_counts:
                 self.pose_counts[self.prev_text] += 1
 
+            t_logic = time.perf_counter()
             pie_b64: Optional[str] = None
             line_b64: Optional[str] = None
             avg_accuracy: Optional[float] = None
@@ -677,20 +685,33 @@ class SessionAnalyzer:
                 )
                 avg_accuracy = round(sum(self.accuracy) / len(self.accuracy), 2)
                 latest_accuracy = round(self.accuracy[-1], 2)
-                pie_b64 = base64.b64encode(
-                    create_pie_chart(self.accuracy_history)
-                ).decode("ascii")
-                line_b64 = base64.b64encode(
-                    create_line_plot(self.accuracy)
-                ).decode("ascii")
+                if (now - self.last_chart_time) >= CHART_INTERVAL:
+                    self.last_chart_time = now
+                    pie_b64 = base64.b64encode(
+                        create_pie_chart(self.accuracy_history)
+                    ).decode("ascii")
+                    line_b64 = base64.b64encode(
+                        create_line_plot(self.accuracy)
+                    ).decode("ascii")
 
+            t_charts = time.perf_counter()
             ok, jpg_buf = cv2.imencode(
                 ".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 82]
             )
+            
             annotated_b64 = (
                 base64.b64encode(jpg_buf.tobytes()).decode("ascii") if ok else None
             )
-
+            t_enc = time.perf_counter()
+            timing = {
+                "pose_ms": round((t_pose - t_start) * 1000, 1),    # MediaPipe
+                "logic_ms": round((t_logic - t_pose) * 1000, 1),   # classify + angles + drawing
+                "infer_ms": round(infer_ms, 1),                    # NN only (subset of logic)
+                "chart_ms": round((t_charts - t_logic) * 1000, 1),
+                "encode_ms": round((t_enc - t_charts) * 1000, 1),  # JPEG + b64
+                "engine_ms": round((t_enc - t_start) * 1000, 1),
+            }
+            
             class_probabilities = None
             if self.last_probs is not None:
                 class_probabilities = [
@@ -703,6 +724,7 @@ class SessionAnalyzer:
 
             return {
                 "session_id": self.session_id,
+                "timing": timing,
                 "model_key": model_key,
                 "model_label": MODEL_FILES[model_key]["label"],
                 "landmarks_detected": landmarks_detected,

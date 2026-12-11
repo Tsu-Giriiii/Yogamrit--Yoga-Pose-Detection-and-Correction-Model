@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-
+from functools import lru_cache
 GUIDE_PATH = Path(__file__).resolve().parent / "asana_instructions.json"
 
 POSE_ALIASES = {
@@ -19,7 +19,7 @@ POSE_ALIASES = {
     "bhujangasana": "Bhujangasana",
 }
 
-
+@lru_cache(maxsize=1)
 def load_asana_guide() -> Dict[str, Dict[str, Any]]:
     """Load the canonical 7-pose guide from asana_instructions.json."""
     with open(GUIDE_PATH, "r", encoding="utf-8") as f:
