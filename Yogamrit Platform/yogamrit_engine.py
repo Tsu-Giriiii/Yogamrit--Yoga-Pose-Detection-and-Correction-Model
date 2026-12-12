@@ -1,9 +1,8 @@
 import ast
 import base64
-import copy
 import csv
 import io
-import itertools
+import math
 import os
 import threading
 import time
@@ -20,6 +19,7 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 import mediapipe as mp
 import numpy as np
+import tensorflow as tf
 import torch
 import torch.nn as nn
 from tensorflow.keras.models import load_model  # type: ignore
@@ -87,58 +87,70 @@ THRESHOLD_MULTIPLIER = 2
 DEBOUNCE_THRESHOLD_TIME = 1.0
 PLOT_COUNT_THRESHOLD = 50
 WARNING_ACCURACY_THRESHOLD = 0.25
-CHART_INTERVAL = 1.5  # seconds between chart re-renders (set to 0 to revert to per-frame)
+CHART_INTERVAL = 2.5  # seconds between background chart re-renders (set to 0 to revert to per-frame)
+
+# Precomputed MediaPipe -> POSES index mapping (avoids enum lookups per frame)
+MP_POSE_INDEX_PAIRS: Tuple[Tuple[int, int], ...] = tuple(
+    (pose_idx, int(mp.solutions.pose.PoseLandmark[name]))
+    for pose_idx, name in enumerate(POSES)
+)
+
+# Precomputed 12 joint triplets over points_new (POSES[1:], length 16): (idx_a, idx_b, idx_c, label)
+JOINT_TRIPLETS: Tuple[Tuple[int, int, int, str], ...] = tuple(
+    (
+        i - 2,
+        i,
+        i + (1 if (i == 6 or i == 8) else 2),
+        POSES[1 + i].replace("_", " ").title(),
+    )
+    for i in range(2, len(POSES) - 3)
+)
 
 
-def calculate_angle(a, b, c):
-    a = np.array(a)
-    b = np.array(b)
-    c = np.array(c)
-
-    radians = np.arctan2(c[1] - b[1], c[0] - b[0]) - np.arctan2(
+def calculate_angle(a, b, c) -> float:
+    radians = math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(
         a[1] - b[1], a[0] - b[0]
     )
-    angle = np.abs(radians * 180 / np.pi)
-
-    if angle > 180:
-        angle = 360 - angle
-
+    angle = abs(radians * 180.0 / math.pi)
+    if angle > 180.0:
+        angle = 360.0 - angle
     return angle
 
 
-def preprocess_data(landmark_list_pts):
-    temp_list = copy.deepcopy(landmark_list_pts)
+def preprocess_data(landmark_list_pts) -> List[float]:
+    if not landmark_list_pts:
+        return []
 
-    base_x, base_y = 0, 0
-    for idx, lp in enumerate(temp_list):
-        if idx == 0:
-            base_x, base_y = lp[0], lp[1]
-
-        temp_list[idx][0] -= base_x
-        temp_list[idx][1] -= base_y
-
-    temp_list = list(itertools.chain.from_iterable(temp_list))
-    max_val = max(list(map(abs, temp_list)))
+    base_x, base_y = landmark_list_pts[0][0], landmark_list_pts[0][1]
+    flat: List[float] = []
+    max_val = 0.0
+    for lx, ly in landmark_list_pts:
+        dx = lx - base_x
+        dy = ly - base_y
+        flat.append(dx)
+        flat.append(dy)
+        ax = abs(dx)
+        ay = abs(dy)
+        if ax > max_val:
+            max_val = ax
+        if ay > max_val:
+            max_val = ay
 
     if max_val == 0:
-        return [0.0 for _ in temp_list]
+        return [0.0] * len(flat)
 
-    def normalize_(n):
-        return n / max_val
-
-    temp_list = list(map(normalize_, temp_list))
-    return temp_list
+    inv_max = 1.0 / max_val
+    return [v * inv_max for v in flat]
 
 
-def landmark_list(frame, pose):
+def landmark_list(frame, pose) -> List[float]:
     height, width, _ = frame.shape
-    landmarks = []
-
-    for landmark in pose:
-        lx = min(int(landmark[0] * width), width - 1)
-        ly = min(int(landmark[1] * height), height - 1)
-        landmarks.append([lx, ly])
-
+    max_x = width - 1
+    max_y = height - 1
+    landmarks = [
+        (min(int(lm[0] * width), max_x), min(int(lm[1] * height), max_y))
+        for lm in pose
+    ]
     return preprocess_data(landmarks)
 
 
@@ -232,6 +244,7 @@ class Model:
         self.device = None
         self.type = None
         self.model = None
+        self._tf_infer = None
         self._lock = threading.Lock()
 
     def set_type(self):
@@ -253,6 +266,15 @@ class Model:
         match self.type:
             case "tf":
                 self.model = load_model(self.model_path)
+
+                @tf.function(reduce_retracing=True)
+                def _infer(x):
+                    return self.model(x, training=False)
+
+                self._tf_infer = _infer
+                # Warm up graph once at startup to eliminate first-frame tracing stall
+                input_dim = self.model.input_shape[-1] or 36
+                _ = self._tf_infer(tf.zeros((1, input_dim), dtype=tf.float32)).numpy()
             case "torch":
                 if self.device is None:
                     raise ValueError("Device not set. Please call set_type() first.")
@@ -275,7 +297,8 @@ class Model:
         with self._lock:
             match self.type:
                 case "tf":
-                    predict_model = self.model.predict(data, verbose=0)
+                    tensor = tf.convert_to_tensor(data, dtype=tf.float32)
+                    predict_model = self._tf_infer(tensor).numpy()
                     return np.squeeze(predict_model), int(
                         np.argmax(predict_model, axis=1)[0]
                     )
@@ -311,6 +334,21 @@ class ModelRegistry:
         self._models: Dict[str, Model] = {}
         self._lock = threading.Lock()
         self.data, self.data_flip = load_reference_data()
+        # Precompute static reference joint angles per pose once at startup
+        self.ref_angles: Dict[str, Tuple[int, ...]] = {}
+        self.ref_flip_angles: Dict[str, Tuple[int, ...]] = {}
+        for pose_name, pts in self.data.items():
+            body = pts[1:-1]
+            self.ref_angles[pose_name] = tuple(
+                round(calculate_angle(body[a], body[b], body[c]))
+                for a, b, c, _ in JOINT_TRIPLETS
+            )
+        for pose_name, pts in self.data_flip.items():
+            body = pts[1:-1]
+            self.ref_flip_angles[pose_name] = tuple(
+                round(calculate_angle(body[a], body[b], body[c]))
+                for a, b, c, _ in JOINT_TRIPLETS
+            )
         # Load default DNN model at startup
         self.get_model(DEFAULT_MODEL_KEY)
 
@@ -357,6 +395,11 @@ class SessionAnalyzer:
             min_detection_confidence=0.3,
             min_tracking_confidence=0.3,
         )
+        self._chart_lock = threading.Lock()
+        self._chart_in_flight = False
+        self._chart_generation = 0
+        self._pending_pie_b64: Optional[str] = None
+        self._pending_line_b64: Optional[str] = None
 
         self.reset()
 
@@ -374,10 +417,35 @@ class SessionAnalyzer:
         self.accuracy_history: List[List[int]] = []
         self.accuracy: List[float] = []
         self.show_all_points = True
-        self.points_new_coll = [0 for _ in range(len(POSES) + 1)]
+        self.points_new_coll: List[Tuple[float, float]] = [
+            (0.0, 0.0) for _ in range(len(POSES) + 1)
+        ]
         self.frames_processed = 0
         self.pose_counts: Dict[str, int] = {name: 0 for name in ALL_CLASSES}
         self.last_chart_time = 0.0
+        with self._chart_lock:
+            self._chart_generation += 1
+            self._chart_in_flight = False
+            self._pending_pie_b64 = None
+            self._pending_line_b64 = None
+
+    def _render_charts_worker(
+        self,
+        generation: int,
+        history_snapshot: List[List[int]],
+        accuracy_snapshot: List[float],
+    ) -> None:
+        pie_b64: Optional[str] = None
+        line_b64: Optional[str] = None
+        try:
+            pie_b64 = base64.b64encode(create_pie_chart(history_snapshot)).decode("ascii")
+            line_b64 = base64.b64encode(create_line_plot(accuracy_snapshot)).decode("ascii")
+        finally:
+            with self._chart_lock:
+                if generation == self._chart_generation:
+                    self._pending_pie_b64 = pie_b64
+                    self._pending_line_b64 = line_b64
+                self._chart_in_flight = False
 
     def close(self):
         try:
@@ -392,6 +460,7 @@ class SessionAnalyzer:
         mirror: bool = True,
         show_all_points: Optional[bool] = None,
         force_detect: bool = False,
+        return_frame: bool = True,
     ) -> Dict[str, Any]:
         with self.lock:
             t_start = time.perf_counter()
@@ -402,7 +471,12 @@ class SessionAnalyzer:
 
             model = self.registry.get_model(model_key)
 
-            frame = cv2.flip(frame_bgr, 1) if mirror else frame_bgr.copy()
+            if mirror:
+                frame = cv2.flip(frame_bgr, 1)
+            elif return_frame:
+                frame = frame_bgr.copy()
+            else:
+                frame = frame_bgr
             height, width, _ = frame.shape
             self.frame_count += 1
             self.frames_processed += 1
@@ -418,32 +492,33 @@ class SessionAnalyzer:
 
             landmarks_detected = bool(results.pose_landmarks)
             joint_details: List[Dict[str, Any]] = []
+            overlay: Optional[Dict[str, Any]] = None
             orientation_used: Optional[str] = None
             frame_red = 0
             frame_yellow = 0
             frame_green = 0
 
             if results.pose_landmarks:
-                points_arr = [0 for _ in range(len(POSES) + 1)]
-                for idx, lm in enumerate(results.pose_landmarks.landmark):
-                    lm_name = self.mp_pose.PoseLandmark(idx).name
-                    if lm_name in POSES:
-                        index_pose = POSES.index(lm_name)
-                        points_arr[index_pose] = np.array((lm.x, lm.y))
-
-                points_arr[-1] = np.array(
+                lms = results.pose_landmarks.landmark
+                points_arr: List[Tuple[float, float]] = [
+                    (lms[mp_idx].x, lms[mp_idx].y)
+                    for _, mp_idx in MP_POSE_INDEX_PAIRS
+                ]
+                points_arr.append(
                     (
-                        (points_arr[9][0] + points_arr[10][0]) / 2,
-                        (points_arr[9][1] + points_arr[10][1]) / 2,
+                        (points_arr[9][0] + points_arr[10][0]) * 0.5,
+                        (points_arr[9][1] + points_arr[10][1]) * 0.5,
                     )
                 )
-                self.points_new_coll = np.array(points_arr)
+                self.points_new_coll = points_arr
 
                 if self.perform_detect:
                     self.perform_detect = False
                     norm = landmark_list(frame, self.points_new_coll)
                     t_inf = time.perf_counter()
-                    predict_model, prediction = model.predict(np.array([norm]))
+                    predict_model, prediction = model.predict(
+                        np.asarray([norm], dtype=np.float32)
+                    )
                     infer_ms = (time.perf_counter() - t_inf) * 1000
                     self.last_probs = [float(p) for p in predict_model]
 
@@ -460,195 +535,100 @@ class SessionAnalyzer:
 
                 if self.prev_text and self.prev_text != "No Asana":
                     points_new = self.points_new_coll[1:-1]
-                    points = self.registry.data[self.prev_text][1:-1]
-                    points_flip = self.registry.data_flip[self.prev_text][1:-1]
+                    ref_angles = self.registry.ref_angles[self.prev_text]
+                    ref_flip_angles = self.registry.ref_flip_angles[self.prev_text]
 
                     non_flip, flip = 0, 0
-                    new_angles, ref_angles, ref_flip_angles = [], [], []
-                    for i in range(2, len(points_new) - 2):
-                        av = 1 if (i == 6 or i == 8) else 2
+                    new_angles: List[int] = []
+                    for idx_j, (a_idx, b_idx, c_idx, _) in enumerate(JOINT_TRIPLETS):
                         angle_new = round(
                             calculate_angle(
-                                points_new[i - 2], points_new[i], points_new[i + av]
+                                points_new[a_idx], points_new[b_idx], points_new[c_idx]
                             )
                         )
-                        angle_ref = round(
-                            calculate_angle(points[i - 2], points[i], points[i + av])
-                        )
-                        angle_ref_flip = round(
-                            calculate_angle(
-                                points_flip[i - 2], points_flip[i], points_flip[i + av]
-                            )
-                        )
-
                         new_angles.append(angle_new)
-                        ref_angles.append(angle_ref)
-                        ref_flip_angles.append(angle_ref_flip)
 
-                        if abs(angle_new - angle_ref) > self.angle_threshold:
-                            non_flip += abs(angle_new - angle_ref)
-                        if abs(angle_new - angle_ref_flip) > self.angle_threshold:
-                            flip += abs(angle_new - angle_ref_flip)
+                        d_std = abs(angle_new - ref_angles[idx_j])
+                        if d_std > self.angle_threshold:
+                            non_flip += d_std
+                        d_flip = abs(angle_new - ref_flip_angles[idx_j])
+                        if d_flip > self.angle_threshold:
+                            flip += d_flip
 
                     use_flip = non_flip > flip
                     orientation_used = "Mirrored" if use_flip else "Standard"
+                    chosen_refs = ref_flip_angles if use_flip else ref_angles
 
                     self.accuracy_history.append([len(points_new), 0, 0])
-                    segment_labels = POSES[1:]  # corresponds to points_new indices
+                    overlay_segments: List[List[int]] = []
 
-                    for i in range(2, len(points_new) - 2):
-                        av = 1 if (i == 6 or i == 8) else 2
-                        clr = (0, 255, 0)  # Green
-
-                        angle_new = new_angles[i - 2]
-                        angle = (ref_angles[i - 2], ref_flip_angles[i - 2])[use_flip]
-
-                        if self.show_all_points:
-                            cv2.circle(
-                                frame,
-                                (
-                                    int(points_new[i - 2][0] * width),
-                                    int(points_new[i - 2][1] * height),
-                                ),
-                                4,
-                                clr,
-                                -1,
-                            )
-                            cv2.circle(
-                                frame,
-                                (
-                                    int(points_new[i + av][0] * width),
-                                    int(points_new[i + av][1] * height),
-                                ),
-                                4,
-                                clr,
-                                -1,
-                            )
-                            cv2.line(
-                                frame,
-                                (
-                                    int(points_new[i][0] * width),
-                                    int(points_new[i][1] * height),
-                                ),
-                                (
-                                    int(points_new[i + av][0] * width),
-                                    int(points_new[i + av][1] * height),
-                                ),
-                                clr,
-                                1,
-                            )
-
+                    for idx_j, (a_idx, b_idx, c_idx, label) in enumerate(JOINT_TRIPLETS):
+                        angle_new = new_angles[idx_j]
+                        angle = chosen_refs[idx_j]
                         deviation = abs(angle_new - angle)
                         status = "accurate"
+                        status_code = 0
                         if deviation > self.angle_threshold:
+                            self.incorrect += 1
                             if (
                                 abs(self.angle_threshold - deviation)
                                 > INCORRECT_ANGLE_THRESHOLD
                             ):
-                                clr = (0, 0, 255)  # Red
                                 self.accuracy_history[-1][1] += 1
                                 frame_red += 1
                                 status = "flawed"
+                                status_code = 2
                             else:
-                                clr = (0, 255, 255)  # Yellow
                                 self.accuracy_history[-1][2] += 1
                                 frame_yellow += 1
                                 status = "imperfect"
+                                status_code = 1
 
-                            cv2.circle(
-                                frame,
-                                (
-                                    int(points_new[i - 2][0] * width),
-                                    int(points_new[i - 2][1] * height),
-                                ),
-                                4,
-                                clr,
-                                -1,
-                            )
-                            cv2.circle(
-                                frame,
-                                (
-                                    int(points_new[i + av][0] * width),
-                                    int(points_new[i + av][1] * height),
-                                ),
-                                4,
-                                clr,
-                                -1,
-                            )
-                            cv2.line(
-                                frame,
-                                (
-                                    int(points_new[i][0] * width),
-                                    int(points_new[i][1] * height),
-                                ),
-                                (
-                                    int(points_new[i + av][0] * width),
-                                    int(points_new[i + av][1] * height),
-                                ),
-                                clr,
-                                1,
-                            )
-
-                        if self.show_all_points:
-                            cv2.line(
-                                frame,
-                                (
-                                    int(points_new[i][0] * width),
-                                    int(points_new[i][1] * height),
-                                ),
-                                (
-                                    int(points_new[i - 2][0] * width),
-                                    int(points_new[i - 2][1] * height),
-                                ),
-                                clr,
-                                1,
-                            )
-                            cv2.circle(
-                                frame,
-                                (
-                                    int(points_new[i][0] * width),
-                                    int(points_new[i][1] * height),
-                                ),
-                                4,
-                                clr,
-                                -1,
-                            )
-
-                        if deviation > self.angle_threshold:
-                            cv2.line(
-                                frame,
-                                (
-                                    int(points_new[i][0] * width),
-                                    int(points_new[i][1] * height),
-                                ),
-                                (
-                                    int(points_new[i - 2][0] * width),
-                                    int(points_new[i - 2][1] * height),
-                                ),
-                                clr,
-                                1,
-                            )
-                            cv2.circle(
-                                frame,
-                                (
-                                    int(points_new[i][0] * width),
-                                    int(points_new[i][1] * height),
-                                ),
-                                4,
-                                clr,
-                                -1,
-                            )
-                            self.incorrect += 1
-
+                        overlay_segments.append([a_idx, b_idx, c_idx, status_code])
                         joint_details.append(
                             {
-                                "joint": segment_labels[i].replace("_", " ").title(),
+                                "joint": label,
                                 "measured_angle": int(angle_new),
                                 "reference_angle": int(angle),
                                 "deviation": int(deviation),
                                 "status": status,
                             }
                         )
+
+                    overlay = {
+                        "show_all_points": self.show_all_points,
+                        "points": [
+                            [round(float(p[0]), 4), round(float(p[1]), 4)]
+                            for p in points_new
+                        ],
+                        "segments": overlay_segments,
+                    }
+
+                    if return_frame:
+                        px_pts = [
+                            (int(p[0] * width), int(p[1] * height))
+                            for p in points_new
+                        ]
+                        status_colors = (
+                            (0, 255, 0),    # 0: accurate (green)
+                            (0, 255, 255),  # 1: imperfect (yellow)
+                            (0, 0, 255),    # 2: flawed (red)
+                        )
+                        # Draw green base first when show_all_points, then errors on top
+                        for draw_errors in (False, True):
+                            for a_idx, b_idx, c_idx, status_code in overlay_segments:
+                                is_err = status_code > 0
+                                if is_err != draw_errors:
+                                    continue
+                                if not is_err and not self.show_all_points:
+                                    continue
+                                clr = status_colors[status_code]
+                                pa, pb, pc = px_pts[a_idx], px_pts[b_idx], px_pts[c_idx]
+                                cv2.line(frame, pb, pc, clr, 1)
+                                cv2.line(frame, pb, pa, clr, 1)
+                                cv2.circle(frame, pa, 4, clr, -1)
+                                cv2.circle(frame, pc, 4, clr, -1)
+                                cv2.circle(frame, pb, 4, clr, -1)
 
                     frame_green = max(
                         0, len(points_new) - frame_red - frame_yellow
@@ -678,6 +658,14 @@ class SessionAnalyzer:
             avg_accuracy: Optional[float] = None
             latest_accuracy: Optional[float] = None
 
+            with self._chart_lock:
+                if self._pending_pie_b64 is not None:
+                    pie_b64 = self._pending_pie_b64
+                    self._pending_pie_b64 = None
+                if self._pending_line_b64 is not None:
+                    line_b64 = self._pending_line_b64
+                    self._pending_line_b64 = None
+
             if self.accuracy_history:
                 self.accuracy_history = self.accuracy_history[-PLOT_COUNT_THRESHOLD:]
                 self.accuracy = calculate_accuracy(
@@ -685,7 +673,8 @@ class SessionAnalyzer:
                 )
                 avg_accuracy = round(sum(self.accuracy) / len(self.accuracy), 2)
                 latest_accuracy = round(self.accuracy[-1], 2)
-                if (now - self.last_chart_time) >= CHART_INTERVAL:
+                if force_detect:
+                    # Synchronous render for single uploaded image requests
                     self.last_chart_time = now
                     pie_b64 = base64.b64encode(
                         create_pie_chart(self.accuracy_history)
@@ -693,15 +682,29 @@ class SessionAnalyzer:
                     line_b64 = base64.b64encode(
                         create_line_plot(self.accuracy)
                     ).decode("ascii")
+                elif (now - self.last_chart_time) >= CHART_INTERVAL:
+                    with self._chart_lock:
+                        if not self._chart_in_flight:
+                            self.last_chart_time = now
+                            self._chart_in_flight = True
+                            gen = self._chart_generation
+                            hist_copy = [list(row) for row in self.accuracy_history]
+                            acc_copy = list(self.accuracy)
+                            threading.Thread(
+                                target=self._render_charts_worker,
+                                args=(gen, hist_copy, acc_copy),
+                                daemon=True,
+                            ).start()
 
             t_charts = time.perf_counter()
-            ok, jpg_buf = cv2.imencode(
-                ".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 82]
-            )
-            
-            annotated_b64 = (
-                base64.b64encode(jpg_buf.tobytes()).decode("ascii") if ok else None
-            )
+            annotated_b64: Optional[str] = None
+            if return_frame:
+                ok, jpg_buf = cv2.imencode(
+                    ".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 82]
+                )
+                annotated_b64 = (
+                    base64.b64encode(jpg_buf.tobytes()).decode("ascii") if ok else None
+                )
             t_enc = time.perf_counter()
             timing = {
                 "pose_ms": round((t_pose - t_start) * 1000, 1),    # MediaPipe
@@ -748,6 +751,7 @@ class SessionAnalyzer:
                 "class_probabilities": class_probabilities,
                 "pose_counts": dict(self.pose_counts),
                 "frames_processed": self.frames_processed,
+                "overlay": overlay,
                 "annotated_frame_b64": annotated_b64,
                 "pie_chart_b64": pie_b64,
                 "line_plot_b64": line_b64,

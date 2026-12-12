@@ -96,6 +96,7 @@ def api_analyze():
         mirror = request.form.get("mirror", "true").lower() == "true"
         show_all_points = request.form.get("show_all_points", "true").lower() == "true"
         force_detect = request.form.get("force_detect", "false").lower() == "true"
+        return_frame = request.form.get("return_frame", "true").lower() == "true"
     else:
         payload = request.get_json(silent=True) or {}
         session_id = payload.get("session_id")
@@ -103,6 +104,7 @@ def api_analyze():
         mirror = bool(payload.get("mirror", True))
         show_all_points = bool(payload.get("show_all_points", True))
         force_detect = bool(payload.get("force_detect", False))
+        return_frame = bool(payload.get("return_frame", True))
 
     if model_key not in MODEL_FILES:
         return jsonify({"error": f"Unsupported model key: {model_key}"}), 400
@@ -114,6 +116,7 @@ def api_analyze():
         mirror=mirror,
         show_all_points=show_all_points,
         force_detect=force_detect,
+        return_frame=return_frame,
     )
     
     result["guide"] = get_asana_info(result.get("pose"))
